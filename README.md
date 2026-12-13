@@ -14,7 +14,7 @@ photos/                    Saha fotoğrafları (uygulama otomatik oluşturur)
 
 ## 1. Kurulum (bir kez)
 
-1. Kurum hesabında yeni bir **herkese açık (public)** depo oluşturun, örn. `dsi-arsiv`.
+1. Kurum hesabında yeni bir depo oluşturun, örn. `dsi-arsiv`. **Public** veya **private** olabilir (aşağıdaki Bölüm 3'e bakın).
 2. Bu klasördeki tüm dosyaları depoya yükleyin (`index.html`, `data/`, `photos/`, `.nojekyll`).
 3. Depo **Settings → Pages** bölümünde: *Deploy from a branch*, dal `main`, klasör `/ (root)`.
 4. Birkaç dakika sonra arşiv adresi açılır: `https://<kurum-hesabı>.github.io/dsi-arsiv/`
@@ -36,10 +36,10 @@ Yazma işlemleri (yeni istasyon, saha tutanağı, fotoğraf, durum güncelleme) 
 
 ## 3. Güvenlik ve yönetişim notları (önemli)
 
-- **Veriler herkese açıktır.** Public depo olduğu için istasyon konumları, personel adları ve
-  tutanaklar herkes tarafından okunabilir. Kurum politikası gereği bu kabul edilebilir değilse
-  depo görünürlüğünü *private* yapın. Bu durumda okuma da yetki ister ve uygulama
-  bağlantıyı açan herkese değil yalnızca yetkili kişilere veri gösterir.
+- **Görünürlük seçimi:**
+  - **Public depo:** Arşiv adresini bilen herkes kayıtları ve fotoğrafları görebilir. Yetkili anahtar yoksa salt okunur çalışır.
+  - **Private depo (önerilen):** Veriler yalnızca anahtar taşıyan bağlantı üzerinden görünür. Bağlantıyı alan personel kayıtları ve fotoğrafları görür, anahtarsız ziyaretçi hiçbir veri göremez ve açıklayıcı bir mesaj alır.
+  - Anahtar taşıyan bağlantı, aynı zamanda yazma yetkisi verir. Görüntüleme ve yazma için ayrı bağlantılar istiyorsanız salt okunur ikinci bir token tanımlanabilir.
 - **Paylaşım bağlantısı yazma yetkisi verir.** Bağlantı sızarsa Personal Access Token'ı
   GitHub ayarlarından **hemen iptal edin** ve yenisini oluşturup bağlantıyı yeniden dağıtın.
 - Personel ayrıldığında token'ı yenileyin. Tek anahtar tüm ekip için kullanılır.

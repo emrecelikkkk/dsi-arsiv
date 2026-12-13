@@ -466,6 +466,71 @@ async function waitFor(cond, ms = 3000) {
     assert.ok(html.includes('@media(max-width:900px)'));
   });
 
+
+  // ---------- Özel (private) depo senaryosu ----------
+  const privFetch = (opts={}) => {
+    const base = makeFetch(opts);
+    const inner = base.fetchImpl;
+    const wrapped = async (url, init = {}) => {
+      if (url.startsWith('https://raw.githubusercontent.com/')) { base.log.push({url, method:'GET', body:null}); return ok('404: Not Found', 404); }
+      if (url.includes('/contents/photos/') && (init.headers||{}).Accept === 'application/vnd.github.raw') {
+        base.log.push({url, method:'GET', body:null, raw:true});
+        return {ok:true, status:200, blob: async () => new Blob(['img'], {type:'image/jpeg'})};
+      }
+      return inner(url, init);
+    };
+    return {fetchImpl: wrapped, log: base.log, state: base.state};
+  };
+
+  await test('PRIVATE depo + anahtarlı bağlantı: istasyonlar API ile okunur (liste boş kalmaz)', async () => {
+    const f = privFetch();
+    const d = await openPage('https://alice.github.io/dsi-arsiv/#key=tok', f.fetchImpl);
+    assert.strictEqual(d.window.document.querySelectorAll('#list .item').length, 5);
+    d.window.close();
+  });
+
+  await test('PRIVATE depo + anahtarsız: açık hata/bilgi mesajı verilir (sessiz boş liste değil)', async () => {
+    const f = privFetch();
+    const d = await openPage('https://alice.github.io/dsi-arsiv/', f.fetchImpl);
+    let msg = '';
+    try { await d.window.eval('loadData()'); } catch (e) { msg = e.message; }
+    assert.ok(msg.includes('özel (private)'), 'mesaj: ' + msg);
+    d.window.close();
+  });
+
+  await test('PRIVATE depo + anahtar: fotoğraflar API ile (kimlik doğrulamalı) yüklenir', async () => {
+    const f = privFetch();
+    const data = JSON.parse(seed);
+    data.stations[0].records = [{id:'r1', personnel:'Ayşe', date:'2026-12-05', type:'Debi Ölçümü', description:'x', photo:'photos/TR-KM-001/a.jpg', createdAt:'2026-12-05T10:00:00Z'}];
+    f.state.remote = JSON.stringify(data);
+    const d = await openPage('https://alice.github.io/dsi-arsiv/#key=tok', f.fetchImpl);
+    d.window.document.querySelector('#list .item').click();
+    await sleep(80);
+    const img = d.window.document.querySelector('.gallery img');
+    assert.strictEqual(img.getAttribute('src'), 'blob:mock', 'src: ' + img.getAttribute('src'));
+    assert.ok(f.log.some(x => x.raw), 'kimlikli fotoğraf isteği yapılmadı');
+    d.window.close();
+  });
+
+  await test('PRIVATE depo: anahtarlı kullanıcı saha kaydı ekleyebilir (uçtan uca)', async () => {
+    const f = privFetch();
+    const d = await openPage('https://alice.github.io/dsi-arsiv/#key=tok', f.fetchImpl);
+    d.window.document.querySelector('#list .item').click();
+    assert.ok(d.window.document.getElementById('btnAddRecord'), 'kayıt butonu yok');
+    d.window.compressImage = async () => new d.window.Blob(['j'], {type:'image/jpeg'});
+    d.window.document.getElementById('btnAddRecord').click();
+    d.window.document.getElementById('frPersonnel').value = 'Mehmet';
+    d.window.document.getElementById('frDesc').value = 'Kontrol yapıldı';
+    Object.defineProperty(d.window.document.getElementById('frPhoto'), 'files', {value:[new d.window.File(['r'], 'a.jpg', {type:'image/jpeg'})], configurable:true});
+    d.window.document.getElementById('btnRecSave').click();
+    await sleep(200);
+    assert.ok(d.window.document.getElementById('mRecord').hidden, d.window.document.getElementById('frErr').textContent);
+    const put = f.log.filter(x => x.method === 'PUT' && x.url.includes('/contents/data/')).pop();
+    const saved = JSON.parse(Buffer.from(put.body.content, 'base64').toString('utf8'));
+    assert.strictEqual(saved.stations.find(s => s.code === 'TR-KM-001').records.length, 1);
+    d.window.close();
+  });
+
   W.close();
 
   console.log('\nDSİ Arşiv Sistemi — Test Sonuçları');

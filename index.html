@@ -534,8 +534,19 @@ function normalize(j) {
 }
 async function loadData() {
   if (!S.owner) return {stations: []};
+  let apiErr = null;
+  if (S.key) {
+    try {
+      const cur = await apiGet(CFG.DATA_PATH);
+      return cur ? normalize(cur.data) : {stations: []};
+    } catch (e) { apiErr = e; }
+  }
   const res = await fetch(rawUrl(CFG.DATA_PATH) + '?t=' + Date.now(), {cache: 'no-store'});
-  if (res.status === 404) return {stations: []};
+  if (res.status === 404) {
+    if (apiErr) throw apiErr;
+    if (!S.key) throw new Error('Arşiv verisi bulunamadı. Depo özel (private) ise yetkili bağlantıyı kullanın.');
+    return {stations: []};
+  }
   if (!res.ok) throw new Error('Arşiv verisi alınamadı (' + res.status + ').');
   return normalize(await res.json());
 }
@@ -730,7 +741,7 @@ function renderDetail() {
       <h3>Saha Fotoğraf Galerisi <small>(${gal.length} fotoğraf)</small></h3>
       <div class="gallery">${gal.map((r, i) => `
         <figure data-idx="${i}">
-          <img loading="lazy" src="${esc(rawUrl(r.photo))}" alt="${esc(r.type)}">
+          <img loading="lazy" data-photo="${esc(r.photo)}" alt="${esc(r.type)}">
           <figcaption>${esc(fmtDate(r.date))} · ${esc(r.type)}</figcaption>
         </figure>`).join('') || '<p class="muted">Bu istasyona ait fotoğraf yok.</p>'}
       </div>
@@ -748,11 +759,12 @@ function renderDetail() {
           <div class="tl-body">
             <div><span class="badge">${esc(r.type)}</span> <b>${esc(r.personnel)}</b></div>
             <p>${esc(r.description)}</p>
-            ${r.photo ? `<img class="thumb" data-idx="${idx}" loading="lazy" src="${esc(rawUrl(r.photo))}" alt="Saha fotoğrafı">` : ''}
+            ${r.photo ? `<img class="thumb" data-idx="${idx}" loading="lazy" data-photo="${esc(r.photo)}" alt="Saha fotoğrafı">` : ''}
           </div>
         </li>`;
       }).join('') || '<li class="muted">Henüz saha kaydı yok.</li>'}</ol>
     </div>`;
+  hydratePhotos(el);
 }
 function renderBanner() {
   const msgs = [];
@@ -768,6 +780,28 @@ function renderAll() {
   renderDetail();
 }
 
+/* ---------------------------- Fotoğraf kaynağı ---------------------------- */
+const photoCache = new Map();
+async function photoSrc(path) {
+  if (!S.key) return rawUrl(path);
+  if (photoCache.has(path)) return photoCache.get(path);
+  try {
+    const res = await fetch(repoUrl(path) + '?ref=' + encodeURIComponent(S.branch),
+      {headers: {...authHeaders(), Accept: 'application/vnd.github.raw'}, cache: 'no-store'});
+    if (!res.ok) return rawUrl(path);
+    const url = URL.createObjectURL(await res.blob());
+    photoCache.set(path, url);
+    return url;
+  } catch (_) {
+    return rawUrl(path);
+  }
+}
+async function hydratePhotos(root) {
+  await Promise.all([...root.querySelectorAll('img[data-photo]')].map(async img => {
+    img.src = await photoSrc(img.dataset.photo);
+  }));
+}
+
 /* ---------------------------- Fotoğraf büyütme ---------------------------- */
 let LB = {i: 0};
 function openLb(i) {
@@ -776,11 +810,11 @@ function openLb(i) {
   showLb();
   $('lb').hidden = false;
 }
-function showLb() {
+async function showLb() {
   const r = S.gal[LB.i];
   if (!r) return;
-  $('lbImg').src = rawUrl(r.photo);
   $('lbCap').textContent = `${fmtDate(r.date)} · ${r.type} · ${r.personnel}`;
+  $('lbImg').src = await photoSrc(r.photo);
 }
 function stepLb(d) {
   LB.i = (LB.i + d + S.gal.length) % S.gal.length;
