@@ -1,0 +1,1041 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>DSİ Hidrometrik İstasyon Kimlik ve Saha Arşiv Sistemi</title>
+<style>
+:root{--navy:#002b5c;--blue:#0055a5;--aqua:#0077b6;--bg:#e9eef4;--card:#fff;--text:#1b2a3a;--muted:#5d6d7e;--line:#d5dde6;--ok:#1e7a3c;--warn:#b26a00;--err:#b3261e}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html,body{margin:0}
+body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;background:var(--bg);color:var(--text);height:100vh;display:flex;flex-direction:column;overflow:hidden;font-size:14px}
+body.lock{overflow:hidden}
+button,input,select,textarea{font:inherit}
+.top{background:linear-gradient(90deg,var(--navy),var(--blue));color:#fff;display:flex;align-items:center;gap:16px;padding:10px 18px;flex-wrap:wrap;box-shadow:0 2px 6px rgba(0,0,0,.2)}
+.brand{display:flex;align-items:center;gap:12px;min-width:250px;flex:1}
+.logo{width:46px;height:46px;border-radius:10px;background:#fff;color:var(--navy);display:grid;place-items:center;font-weight:800;letter-spacing:.5px;flex:none}
+.brand h1{font-size:16px;margin:0;font-weight:700}
+.sub{font-size:12px;opacity:.85}
+.telemetry{display:flex;gap:8px;flex-wrap:wrap}
+.tm{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.2);border-radius:8px;padding:6px 10px;min-width:120px}
+#tmCoordBox{cursor:pointer}
+.tm .lbl{display:block;font-size:10.5px;text-transform:uppercase;letter-spacing:.6px;opacity:.75}
+.tm b{font-size:13px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.tm small{display:block;font-size:11px;opacity:.85}
+.actions{display:flex;gap:8px;flex-wrap:wrap}
+.btn{border:1px solid var(--line);background:#fff;color:var(--navy);padding:8px 12px;border-radius:7px;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;gap:6px;font-weight:600;font-size:13px;white-space:nowrap}
+.btn:hover{filter:brightness(.96)}
+.btn:disabled{opacity:.55;cursor:wait}
+.btn.accent{background:var(--aqua);border-color:var(--aqua);color:#fff}
+.btn.ghost{background:transparent;color:#fff;border-color:rgba(255,255,255,.55)}
+.btn.small{padding:6px 10px;font-size:12px}
+.btn.tiny{padding:2px 7px;font-size:11px}
+.banner{background:#fff4d6;color:#6b4a00;padding:8px 18px;border-bottom:1px solid #f0d58a;font-size:13px}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;padding:12px 14px 0}
+.stat{background:#fff;border-radius:10px;padding:10px 14px;border-left:4px solid var(--aqua)}
+.stat span{display:block;font-size:12px;color:var(--muted)}
+.stat b{font-size:22px;color:var(--navy)}
+.stat.warn{border-left-color:var(--warn)}
+.layout{flex:1;min-height:0;display:grid;grid-template-columns:360px 1fr;gap:14px;padding:14px}
+.panel{background:var(--card);border-radius:10px;box-shadow:0 1px 3px rgba(0,0,0,.08);display:flex;flex-direction:column;min-height:0;overflow:hidden}
+.panel-head{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:12px 14px;border-bottom:1px solid var(--line)}
+.panel-head h2{margin:0;font-size:15px;color:var(--navy)}
+.filters{display:flex;gap:8px;padding:10px 14px;border-bottom:1px solid var(--line)}
+.filters input{flex:1;min-width:0}
+.filters select{width:auto;flex:none;max-width:170px}
+input,select,textarea{border:1px solid #bfcad6;border-radius:7px;padding:8px 10px;background:#fff;color:var(--text);width:100%}
+textarea{resize:vertical;min-height:80px}
+.list{list-style:none;margin:0;padding:0;overflow:auto;flex:1}
+.item{padding:10px 14px;border-bottom:1px solid #edf1f5;cursor:pointer}
+.item:hover{background:#f4f8fc}
+.item.active{background:#e6f1fb;box-shadow:inset 3px 0 0 var(--blue)}
+.code{font-family:ui-monospace,Consolas,monospace;font-weight:700;color:var(--navy);font-size:13px}
+.name{font-weight:600;margin:2px 0}
+.muted{color:var(--muted)}
+.sm{font-size:12px}
+.badge{display:inline-block;padding:2px 8px;border-radius:999px;font-size:11.5px;font-weight:700;background:#e4ecf3;color:var(--navy);white-space:nowrap}
+.badge.ok{background:#e3f4ea;color:var(--ok)}
+.badge.warn{background:#fff1d9;color:var(--warn)}
+.badge.err{background:#fde3e1;color:var(--err)}
+.right{overflow:auto;padding:18px}
+.det-head{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;border-bottom:2px solid var(--navy);padding-bottom:12px;margin-bottom:14px}
+.det-head h2{margin:2px 0 4px;color:var(--navy);font-size:20px}
+.det-actions{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.det-actions select{width:auto}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.card{background:#f8fafc;border:1px solid var(--line);border-radius:10px;padding:14px;margin-bottom:14px}
+.card h3{margin:0 0 10px;font-size:14px;color:var(--navy)}
+.card h3 small{font-weight:400;color:var(--muted)}
+.card h4{margin:12px 0 4px;font-size:13px}
+.card p{margin:0;white-space:pre-wrap}
+.row-between{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:8px 12px;margin:0 0 12px}
+.kv dt{color:var(--muted);font-size:12.5px}
+.kv dd{margin:0;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.mono{font-family:ui-monospace,Consolas,monospace}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{background:#fff;border:1px solid #b7c9da;color:var(--blue);padding:3px 10px;border-radius:6px;font-size:12.5px}
+.gallery{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:8px}
+.gallery figure{margin:0;cursor:zoom-in}
+.gallery img,.thumb{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:7px;border:1px solid var(--line);display:block;background:#dfe7ef}
+.gallery figcaption{font-size:11.5px;color:var(--muted);margin-top:3px}
+.timeline{list-style:none;margin:0;padding:0;border-left:3px solid var(--aqua)}
+.timeline li{display:grid;grid-template-columns:90px 1fr;gap:12px;padding:0 0 14px 14px}
+.tl-date{font-weight:700;color:var(--navy);font-size:12.5px}
+.tl-body p{margin:4px 0;white-space:pre-wrap}
+.tl-body .thumb{width:150px;margin-top:6px;cursor:zoom-in}
+.empty,.empty-list{text-align:center;color:var(--muted);padding:40px 16px}
+.empty-ico{font-size:40px;color:var(--aqua)}
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px 12px}
+.form-grid .full{grid-column:1/-1}
+.form-grid label{font-size:12.5px;color:var(--muted);display:block}
+.form-grid label>input,.form-grid label>select,.form-grid label>textarea{display:block;margin-top:4px}
+.form-grid label .hint{display:block}
+.star{color:var(--err);font-style:normal}
+.modal{position:fixed;inset:0;background:rgba(5,25,50,.55);display:grid;place-items:center;padding:14px;z-index:50}
+.card-m{background:#fff;border-radius:12px;width:min(680px,100%);max-height:94vh;overflow:auto;box-shadow:0 10px 30px rgba(0,0,0,.3);display:flex;flex-direction:column}
+.m-head{display:flex;justify-content:space-between;align-items:center;padding:14px 18px;background:var(--navy);color:#fff;border-radius:12px 12px 0 0}
+.m-head h3{margin:0;font-size:16px}
+.m-body{padding:16px 18px}
+.m-foot{display:flex;justify-content:flex-end;gap:8px;padding:12px 18px;border-top:1px solid var(--line)}
+.x{background:none;border:0;color:#fff;font-size:20px;cursor:pointer}
+.form-err{background:#fde3e1;color:var(--err);border:1px solid #f5b5af;border-radius:8px;padding:10px 12px;margin-bottom:12px}
+.form-err ul{margin:6px 0 0 18px;padding:0}
+.hint{font-size:12px;color:var(--muted);margin-top:4px}
+.preview{width:100%;max-height:220px;object-fit:contain;border-radius:8px;margin-top:8px;border:1px solid var(--line);background:#f2f5f8}
+.share-row{display:flex;gap:8px;margin-top:6px}
+.share-row input{flex:1;font-family:ui-monospace,Consolas,monospace;font-size:12px}
+.warnbox{background:#fff4d6;border:1px solid #f0d58a;border-radius:8px;padding:10px 12px;font-size:12.5px;margin-top:12px}
+.toasts{position:fixed;bottom:18px;right:18px;display:flex;flex-direction:column;gap:8px;z-index:90}
+.toast{background:var(--navy);color:#fff;padding:10px 14px;border-radius:8px;box-shadow:0 4px 12px rgba(0,0,0,.25);max-width:340px}
+.toast.err{background:var(--err)}
+.lb{position:fixed;inset:0;background:rgba(0,0,0,.92);display:flex;flex-direction:column;align-items:center;justify-content:center;z-index:80;padding:16px}
+.lb img{max-width:100%;max-height:78vh;border-radius:6px}
+.lb .cap{color:#fff;margin-top:10px;font-size:13px;text-align:center}
+.lb .nav{position:absolute;top:50%;transform:translateY(-50%);background:rgba(255,255,255,.15);color:#fff;border:0;font-size:34px;padding:6px 14px;cursor:pointer;border-radius:8px}
+.lb .prev{left:12px}
+.lb .next{right:12px}
+.lb .close{position:absolute;top:12px;right:12px;font-size:26px}
+@media(max-width:900px){
+  body{height:auto;min-height:100vh;overflow:auto;display:block}
+  .brand{min-width:0}
+  .telemetry{display:grid;grid-template-columns:1fr 1fr;width:100%}
+  #tmCoordBox{grid-column:1/-1}
+  .tm{min-width:0}
+  .tm b{white-space:normal;word-break:break-word}
+  .stats{grid-template-columns:repeat(2,1fr)}
+  .layout{grid-template-columns:1fr;padding:10px}
+  .panel.left .list{max-height:45vh}
+  .right{overflow:visible}
+  .grid2,.form-grid{grid-template-columns:1fr}
+  .form-grid .full{grid-column:auto}
+}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="brand">
+    <div class="logo">DSİ</div>
+    <div>
+      <h1>Hidrometrik İstasyon Kimlik ve Saha Arşiv Sistemi</h1>
+      <div class="sub">Merkezi Arşiv · Saha Envanteri</div>
+    </div>
+  </div>
+  <div class="telemetry">
+    <div class="tm" id="tmCoordBox" title="Tıklayarak DD / UTM gösterimini değiştirin">
+      <span class="lbl">Cihaz Konumu</span>
+      <b id="tmCoord">Konum bekleniyor…</b>
+      <small id="tmAcc"></small>
+    </div>
+    <div class="tm">
+      <span class="lbl">Rakım (DEM)</span>
+      <b id="tmElev">—</b>
+    </div>
+    <div class="tm">
+      <span class="lbl">Yüzey Basıncı / Sıcaklık</span>
+      <b id="tmWx">—</b>
+    </div>
+  </div>
+  <div class="actions">
+    <button class="btn ghost" id="btnSettings" type="button">Ayarlar</button>
+    <button class="btn accent" id="btnNewStation" type="button">+ Yeni İstasyon</button>
+  </div>
+</header>
+
+<div class="banner" id="banner" hidden></div>
+
+<section class="stats">
+  <div class="stat"><span>Toplam İstasyon</span><b id="stTotal">0</b></div>
+  <div class="stat"><span>Aktif Gözlem</span><b id="stActive">0</b></div>
+  <div class="stat warn"><span>Bakım / Arıza Bekleyen</span><b id="stAttn">0</b></div>
+  <div class="stat"><span>Arşivlenen Saha Kaydı</span><b id="stRecords">0</b></div>
+</section>
+
+<main class="layout">
+  <aside class="panel left">
+    <div class="panel-head">
+      <h2>Saha Envanteri</h2>
+      <button class="btn small" id="btnExport" type="button">Excel / CSV İndir</button>
+    </div>
+    <div class="filters">
+      <input id="q" type="search" placeholder="Kod, ad, havza veya malzeme ara…" aria-label="İstasyon ara">
+      <select id="fStatus" aria-label="Durum filtresi">
+        <option value="all">Tüm durumlar</option>
+        <option value="aktif">Aktif</option>
+        <option value="bakim">Bakım Gerekli</option>
+        <option value="arizali">Arızalı</option>
+      </select>
+    </div>
+    <ul class="list" id="list"></ul>
+  </aside>
+
+  <section class="panel right" id="detail"></section>
+</main>
+
+<!-- ============ Yeni İstasyon Modal ============ -->
+<div class="modal" id="mStation" hidden>
+  <div class="card-m" role="dialog" aria-modal="true" aria-labelledby="mStationT">
+    <div class="m-head"><h3 id="mStationT">Yeni İstasyon Kaydı</h3><button class="x" type="button" data-close="mStation" aria-label="Kapat">✕</button></div>
+    <div class="m-body">
+      <div class="form-err" id="stErr" hidden></div>
+      <div class="form-grid">
+        <label>İstasyon Kodu <i class="star">*</i><input id="stCode" maxlength="30" placeholder="örn. TR-KM-007"></label>
+        <label>İstasyon Adı <i class="star">*</i><input id="stName" maxlength="120"></label>
+        <label>Durum <i class="star">*</i>
+          <select id="stStatus"><option value="aktif">Aktif</option><option value="bakim">Bakım Gerekli</option><option value="arizali">Arızalı</option></select>
+        </label>
+        <label>Havza <i class="star">*</i><input id="stBasin" maxlength="80"></label>
+        <label>Enlem (WGS84) <i class="star">*</i><input id="stLat" inputmode="decimal" placeholder="37.86120"></label>
+        <label>Boylam (WGS84) <i class="star">*</i><input id="stLon" inputmode="decimal" placeholder="36.93210"></label>
+        <div class="full"><button class="btn small" id="btnGpsFill" type="button">📍 Mevcut GPS Konumundan Doldur</button></div>
+        <label>Rakım (m) <i class="star">*</i><input id="stElev" inputmode="decimal"></label>
+        <label>Kullanılan Malzemeler <i class="star">*</i><input id="stMat" placeholder="Virgülle ayırın: Limnigraf, Basınç sensörü"></label>
+        <label class="full">Teknik / Ulaşım Notları<textarea id="stNotes"></textarea></label>
+      </div>
+    </div>
+    <div class="m-foot">
+      <button class="btn" type="button" data-close="mStation">Vazgeç</button>
+      <button class="btn accent" id="btnStSave" type="button">Kaydet</button>
+    </div>
+  </div>
+</div>
+
+<!-- ============ Saha Kaydı Modal ============ -->
+<div class="modal" id="mRecord" hidden>
+  <div class="card-m" role="dialog" aria-modal="true" aria-labelledby="mRecordT">
+    <div class="m-head"><h3 id="mRecordT">Saha İşlem Tutanağı</h3><button class="x" type="button" data-close="mRecord" aria-label="Kapat">✕</button></div>
+    <div class="m-body">
+      <div class="form-err" id="frErr" hidden></div>
+      <div class="form-grid">
+        <label>Personel Adı <i class="star">*</i><input id="frPersonnel" maxlength="100"></label>
+        <label>Tarih <i class="star">*</i><input id="frDate" type="date"></label>
+        <label class="full">İşlem Türü <i class="star">*</i>
+          <select id="frType">
+            <option>Debi Ölçümü</option><option>Veri İndirme</option><option>Bakım/Kalibrasyon</option>
+            <option>Kar Suyu Eşdeğeri</option><option>Arıza Müdahalesi</option>
+          </select>
+        </label>
+        <label class="full">Saha Fotoğrafı <i class="star">*</i>
+          <input id="frPhoto" type="file" accept="image/*" capture="environment">
+          <span class="hint">Fotoğraf sunucuya gönderilmeden önce en fazla 1024 px JPEG olarak sıkıştırılır.</span>
+          <img id="frPreview" class="preview" alt="Önizleme" hidden>
+        </label>
+        <label class="full">Yapılan İşlem Açıklaması <i class="star">*</i><textarea id="frDesc" maxlength="2000"></textarea></label>
+      </div>
+    </div>
+    <div class="m-foot">
+      <button class="btn" type="button" data-close="mRecord">Vazgeç</button>
+      <button class="btn accent" id="btnRecSave" type="button">Tutanağı Arşivle</button>
+    </div>
+  </div>
+</div>
+
+<!-- ============ Ayarlar Modal ============ -->
+<div class="modal" id="mSettings" hidden>
+  <div class="card-m" role="dialog" aria-modal="true" aria-labelledby="mSetT">
+    <div class="m-head"><h3 id="mSetT">Arşiv Ayarları</h3><button class="x" type="button" data-close="mSettings" aria-label="Kapat">✕</button></div>
+    <div class="m-body">
+      <div class="form-grid">
+        <label>Arşiv Sahibi (kurum hesabı)<input id="setOwner" placeholder="otomatik algılanır"></label>
+        <label>Arşiv Adı<input id="setRepo" placeholder="otomatik algılanır"></label>
+        <label>Yayın Dalı<input id="setBranch" value="main"></label>
+        <label>Yönetici Erişim Anahtarı<input id="setKey" type="password" autocomplete="off"></label>
+      </div>
+      <p class="hint">Anahtar yalnızca bu tarayıcıda saklanır. Boş bırakırsanız mevcut anahtar korunur.</p>
+      <div class="row-between" style="margin-top:10px">
+        <button class="btn small" id="btnKeyClear" type="button">Anahtarı Bu Cihazdan Sil</button>
+      </div>
+      <div id="shareBox" hidden>
+        <h4 style="margin:16px 0 0;color:var(--navy)">Ekip Paylaşım Bağlantısı</h4>
+        <div class="share-row">
+          <input id="shareUrl" readonly>
+          <button class="btn small" id="btnShareCopy" type="button">Bağlantıyı Kopyala</button>
+        </div>
+        <div class="warnbox">
+          Bu bağlantı, açan kişiye <b>kayıt ve fotoğraf yükleme yetkisi</b> verir. Yalnızca yetkili saha personeli ile paylaşın. Personel ayrılırsa anahtarı yenileyin.
+        </div>
+      </div>
+    </div>
+    <div class="m-foot">
+      <button class="btn" type="button" data-close="mSettings">Kapat</button>
+      <button class="btn accent" id="btnSettingsSave" type="button">Kaydet</button>
+    </div>
+  </div>
+</div>
+
+<!-- ============ Fotoğraf Büyütme ============ -->
+<div class="lb" id="lb" hidden>
+  <button class="nav prev" type="button" data-lb="prev" aria-label="Önceki">‹</button>
+  <img id="lbImg" alt="Saha fotoğrafı">
+  <div class="cap" id="lbCap"></div>
+  <button class="nav next" type="button" data-lb="next" aria-label="Sonraki">›</button>
+  <button class="nav close" type="button" data-lb="close" aria-label="Kapat">✕</button>
+</div>
+
+<div class="toasts" id="toasts"></div>
+
+<script>
+/* ==========================================================================
+   DSİ İstasyon Kimlik ve Saha Arşiv Sistemi
+   Veri: depodaki data/istasyonlar.json  ·  Fotoğraflar: photos/
+   Okuma: herkese açık (raw). Yazma: yönetici erişim anahtarı ile (API).
+   ========================================================================== */
+
+const CFG = {DATA_PATH:'data/istasyonlar.json', PHOTO_DIR:'photos', API:'https://api.github.com', RAW:'https://raw.githubusercontent.com'};
+const STATUS = {
+  aktif:{label:'Aktif', cls:'ok'},
+  bakim:{label:'Bakım Gerekli', cls:'warn'},
+  arizali:{label:'Arızalı', cls:'err'}
+};
+const FIELD_TYPES = ['Debi Ölçümü','Veri İndirme','Bakım/Kalibrasyon','Kar Suyu Eşdeğeri','Arıza Müdahalesi'];
+const UTM_BANDS = 'CDEFGHJKLMNPQRSTUVWX';
+
+const S = {
+  owner:'', repo:'', branch:'main', key:'',
+  data:{stations:[]}, selected:null,
+  q:'', status:'all', coordMode:'dd',
+  gps:null, env:null, lastEnv:0, gal:[]
+};
+
+const $ = id => document.getElementById(id);
+
+/* ---------------------------- Yardımcılar ---------------------------- */
+const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const norm = v => String(v ?? '').toLocaleLowerCase('tr-TR').normalize('NFC');
+const isNum = v => typeof v === 'number' && Number.isFinite(v);
+const parseNum = v => { const t = String(v ?? '').trim().replace(',', '.'); return t === '' ? NaN : Number(t); };
+const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+const rnd = () => Math.random().toString(36).slice(2, 7);
+const safe = s => String(s).replace(/[^A-Za-z0-9_-]/g, '_');
+const stamp = () => new Date().toISOString().replace(/[-:]/g, '').replace(/\..+/, '');
+const today = () => { const d = new Date(); return new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 10); };
+const fmtTr = (n, d) => Number(n).toLocaleString('tr-TR', {minimumFractionDigits: d, maximumFractionDigits: d});
+const fmtNum = (n, d) => Number(n).toFixed(d).replace('.', ',');
+const fmtDate = s => { const p = String(s || '').slice(0, 10).split('-'); return p.length === 3 ? `${p[2]}.${p[1]}.${p[0]}` : '—'; };
+const sortedRecords = s => (s.records || []).slice().sort((a, b) => (b.date || '').localeCompare(a.date || '') || (b.createdAt || '').localeCompare(a.createdAt || ''));
+const currentStation = () => S.data.stations.find(x => x.id === S.selected) || null;
+const findStation = (d, id) => (d.stations || []).find(x => x.id === id);
+
+function errMsg(st) {
+  if (st === 401 || st === 403) return 'Yetki doğrulanamadı. Erişim anahtarını kontrol edin.';
+  if (st === 404) return 'Arşiv kaynağı bulunamadı.';
+  if (st === 409) return 'Eş zamanlı bir değişiklik algılandı, tekrar deneniyor.';
+  if (st === 413) return 'Dosya boyutu sistem sınırını aşıyor.';
+  if (st === 429) return 'Sistem yoğun. Birkaç dakika sonra tekrar deneyin.';
+  return `Kayıt sunucusuna ulaşılamadı (kod: ${st}).`;
+}
+
+function toast(msg, kind = 'ok') {
+  const t = document.createElement('div');
+  t.className = 'toast ' + (kind === 'err' ? 'err' : '');
+  t.textContent = msg;
+  $('toasts').appendChild(t);
+  setTimeout(() => t.remove(), 4200);
+}
+
+async function copyText(text) {
+  try { await navigator.clipboard.writeText(text); }
+  catch (_) {
+    const ta = document.createElement('textarea');
+    ta.value = text; document.body.appendChild(ta); ta.select();
+    try { document.execCommand('copy'); } catch (__) {}
+    ta.remove();
+  }
+  toast('Panoya kopyalandı');
+}
+
+function openModal(id) { $(id).hidden = false; document.body.classList.add('lock'); }
+function closeModal(id) {
+  $(id).hidden = true;
+  if (!document.querySelector('.modal:not([hidden])')) document.body.classList.remove('lock');
+}
+function showFormErrors(id, errs) {
+  const box = $(id);
+  box.innerHTML = '<b>Kayıt tamamlanamadı:</b><ul>' + errs.map(e => `<li>${esc(e)}</li>`).join('') + '</ul>';
+  box.hidden = false;
+}
+function setBusy(btn, on, busyText) {
+  if (!btn.dataset.label) btn.dataset.label = btn.textContent;
+  btn.disabled = on;
+  btn.textContent = on ? busyText : btn.dataset.label;
+}
+
+/* ---------------------------- UTM dönüşümü (WGS84 -> UTM) ---------------------------- */
+function latLonToUtm(lat, lon) {
+  const a = 6378137, f = 1 / 298.257223563, k0 = 0.9996;
+  const e2 = f * (2 - f), ep2 = e2 / (1 - e2);
+  const zone = Math.floor((lon + 180) / 6) + 1;
+  const lon0 = ((zone - 1) * 6 - 180 + 3) * Math.PI / 180;
+  const phi = lat * Math.PI / 180, lam = lon * Math.PI / 180;
+  const N = a / Math.sqrt(1 - e2 * Math.sin(phi) ** 2);
+  const T = Math.tan(phi) ** 2, C = ep2 * Math.cos(phi) ** 2, A = Math.cos(phi) * (lam - lon0);
+  const M = a * ((1 - e2 / 4 - 3 * e2 * e2 / 64 - 5 * e2 ** 3 / 256) * phi
+      - (3 * e2 / 8 + 3 * e2 * e2 / 32 + 45 * e2 ** 3 / 1024) * Math.sin(2 * phi)
+      + (15 * e2 * e2 / 256 + 45 * e2 ** 3 / 1024) * Math.sin(4 * phi)
+      - (35 * e2 ** 3 / 3072) * Math.sin(6 * phi));
+  const easting = k0 * N * (A + (1 - T + C) * A ** 3 / 6 + (5 - 18 * T + T * T + 72 * C - 58 * ep2) * A ** 5 / 120) + 500000;
+  let northing = k0 * (M + N * Math.tan(phi) * (A * A / 2 + (5 - T + 9 * C + 4 * C * C) * A ** 4 / 24
+      + (61 - 58 * T + T * T + 600 * C - 330 * ep2) * A ** 6 / 720));
+  if (lat < 0) northing += 10000000;
+  const band = UTM_BANDS[Math.min(19, Math.max(0, Math.floor((lat + 80) / 8)))];
+  return {zone, band, easting, northing};
+}
+function formatUtm(lat, lon) {
+  const u = latLonToUtm(lat, lon);
+  return `${u.zone}${u.band} · E ${Math.round(u.easting)} · N ${Math.round(u.northing)}`;
+}
+
+/* ---------------------------- Base64 / UTF-8 ---------------------------- */
+function utf8ToB64(str) {
+  const bytes = new TextEncoder().encode(str);
+  let bin = '';
+  for (let i = 0; i < bytes.length; i += 0x8000) bin += String.fromCharCode.apply(null, bytes.subarray(i, i + 0x8000));
+  return btoa(bin);
+}
+function b64ToUtf8(b64) {
+  const bin = atob(String(b64).replace(/\s/g, ''));
+  const bytes = Uint8Array.from(bin, c => c.charCodeAt(0));
+  return new TextDecoder().decode(bytes);
+}
+function blobToB64(blob) {
+  return new Promise((res, rej) => {
+    const r = new FileReader();
+    r.onload = () => res(String(r.result).split(',')[1]);
+    r.onerror = () => rej(new Error('Dosya okunamadı.'));
+    r.readAsDataURL(blob);
+  });
+}
+
+/* ---------------------------- CSV (Türkçe Excel uyumlu) ---------------------------- */
+function toCsv(headers, rows) {
+  const cell = v => {
+    const s = v == null ? '' : String(v);
+    return /[";\r\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s;
+  };
+  return '\uFEFF' + [headers, ...rows].map(r => r.map(cell).join(';')).join('\r\n');
+}
+function downloadCsv(name, text) {
+  const url = URL.createObjectURL(new Blob([text], {type: 'text/csv;charset=utf-8'}));
+  const a = document.createElement('a');
+  a.href = url; a.download = name;
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
+/* ---------------------------- Görsel sıkıştırma ---------------------------- */
+function loadImage(file) {
+  return new Promise((res, rej) => {
+    const url = URL.createObjectURL(file);
+    const img = new Image();
+    img.onload = () => { URL.revokeObjectURL(url); res(img); };
+    img.onerror = () => { URL.revokeObjectURL(url); rej(new Error('Fotoğraf okunamadı. Desteklenen bir görsel seçin.')); };
+    img.src = url;
+  });
+}
+async function compressImage(file) {
+  const img = await loadImage(file);
+  const w0 = img.naturalWidth || img.width, h0 = img.naturalHeight || img.height;
+  const r = Math.min(1, 1024 / Math.max(w0, h0));
+  const canvas = document.createElement('canvas');
+  canvas.width = Math.max(1, Math.round(w0 * r));
+  canvas.height = Math.max(1, Math.round(h0 * r));
+  const ctx = canvas.getContext('2d');
+  ctx.fillStyle = '#fff';
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
+  ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+  return new Promise((res, rej) => canvas.toBlob(b => b ? res(b) : rej(new Error('Görsel işlenemedi.')), 'image/jpeg', 0.8));
+}
+
+/* ---------------------------- Doğrulama ---------------------------- */
+function validateStation(v, stations, editingId = null) {
+  const e = [];
+  if (!v.code) e.push('İstasyon Kodu zorunludur.');
+  if (!v.name) e.push('İstasyon Adı zorunludur.');
+  if (!STATUS[v.status]) e.push('Durum seçilmelidir.');
+  if (!v.basin) e.push('Havza zorunludur.');
+  if (!isNum(v.lat) || v.lat < -90 || v.lat > 90) e.push('Enlem geçerli bir değer olmalıdır (-90 ile 90 arası).');
+  if (!isNum(v.lon) || v.lon < -180 || v.lon > 180) e.push('Boylam geçerli bir değer olmalıdır (-180 ile 180 arası).');
+  if (!isNum(v.elevation)) e.push('Rakım zorunludur.');
+  if (!v.materials || !v.materials.length) e.push('Kullanılan malzemeler en az bir tane olmalıdır.');
+  if (v.code && (stations || []).some(s => norm(s.code) === norm(v.code) && s.id !== editingId))
+    e.push(`"${v.code}" kodu zaten kayıtlı.`);
+  return e;
+}
+function validateRecord(v) {
+  const e = [];
+  if (!String(v.personnel || '').trim()) e.push('Personel Adı zorunludur.');
+  if (!v.date) e.push('Tarih zorunludur.');
+  else if (v.date > today()) e.push('Tarih gelecek bir gün olamaz.');
+  if (!FIELD_TYPES.includes(v.type)) e.push('İşlem Türü zorunludur.');
+  if (!v.photo) e.push('Saha Fotoğrafı zorunludur. Fotoğraf seçilmeden kayıt yapılamaz.');
+  else if (!String(v.photo.type || '').startsWith('image/')) e.push('Seçilen dosya bir görsel değil.');
+  if (!String(v.description || '').trim()) e.push('Yapılan İşlem Açıklaması zorunludur.');
+  return e;
+}
+
+/* ---------------------------- Yapılandırma ---------------------------- */
+function detectRepo() {
+  const m = location.hostname.match(/^([a-z0-9-]+)\.github\.io$/i);
+  if (!m) return null;
+  const seg = location.pathname.split('/').filter(Boolean);
+  return {owner: m[1], repo: seg.length ? seg[0] : `${m[1]}.github.io`};
+}
+function loadConfig() {
+  const km = location.hash.match(/(?:^#|&)key=([^&]+)/);
+  if (km) {
+    try { localStorage.setItem('dsi_key', decodeURIComponent(km[1])); } catch (_) {}
+    history.replaceState(null, '', location.pathname + location.search);
+  }
+  S.key = localStorage.getItem('dsi_key') || '';
+  const saved = JSON.parse(localStorage.getItem('dsi_repo') || 'null') || {};
+  const det = detectRepo();
+  if (det) { S.owner = det.owner; S.repo = det.repo; }
+  else { S.owner = saved.owner || ''; S.repo = saved.repo || ''; }
+  S.branch = saved.branch || 'main';
+}
+function requireKey() {
+  if (!S.key) throw new Error('Bu işlem için yetki gerekiyor. Ayarlar\'dan yönetici erişim anahtarını girin veya paylaşım bağlantısını kullanın.');
+}
+
+/* ---------------------------- Arşiv erişimi ---------------------------- */
+function repoUrl(p) {
+  return `${CFG.API}/repos/${encodeURIComponent(S.owner)}/${encodeURIComponent(S.repo)}/contents/${p.split('/').map(encodeURIComponent).join('/')}`;
+}
+function rawUrl(p) {
+  return `${CFG.RAW}/${encodeURIComponent(S.owner)}/${encodeURIComponent(S.repo)}/${encodeURIComponent(S.branch)}/${p.split('/').map(encodeURIComponent).join('/')}`;
+}
+function authHeaders() {
+  return {Accept: 'application/vnd.github+json', 'X-GitHub-Api-Version': '2022-11-28', Authorization: 'Bearer ' + S.key};
+}
+function normalize(j) {
+  return {version: 1, updatedAt: j && j.updatedAt, stations: Array.isArray(j && j.stations) ? j.stations : []};
+}
+async function loadData() {
+  if (!S.owner) return {stations: []};
+  const res = await fetch(rawUrl(CFG.DATA_PATH) + '?t=' + Date.now(), {cache: 'no-store'});
+  if (res.status === 404) return {stations: []};
+  if (!res.ok) throw new Error('Arşiv verisi alınamadı (' + res.status + ').');
+  return normalize(await res.json());
+}
+async function apiGet(path) {
+  const res = await fetch(repoUrl(path) + '?ref=' + encodeURIComponent(S.branch), {headers: authHeaders(), cache: 'no-store'});
+  if (res.status === 404) return null;
+  if (!res.ok) throw new Error(errMsg(res.status));
+  const j = await res.json();
+  let text;
+  if (j.content) text = b64ToUtf8(j.content);
+  else text = await (await fetch(j.download_url, {cache: 'no-store'})).text();
+  return {sha: j.sha, data: JSON.parse(text)};
+}
+
+/* Yazma: her denemede güncel veriyi çeker, değişikliği uygular, sha ile gönderir.
+   Çakışma (409) olursa yeniden okuyup değişikliği tekrar uygular. */
+async function commit(mutate, message) {
+  requireKey();
+  if (!S.owner) throw new Error('Arşiv kaynağı tanımlı değil.');
+  let lastErr = null;
+  for (let attempt = 0; attempt < 4; attempt++) {
+    const cur = await apiGet(CFG.DATA_PATH);
+    const data = cur ? normalize(cur.data) : {stations: []};
+    const result = mutate(data);
+    data.updatedAt = new Date().toISOString();
+    const body = {message, content: utf8ToB64(JSON.stringify(data, null, 2)), branch: S.branch};
+    if (cur) body.sha = cur.sha;
+    const res = await fetch(repoUrl(CFG.DATA_PATH), {
+      method: 'PUT',
+      headers: {...authHeaders(), 'Content-Type': 'application/json'},
+      body: JSON.stringify(body)
+    });
+    if (res.ok) { S.data = data; return result; }
+    if (res.status === 409) { lastErr = new Error(errMsg(409)); continue; }
+    throw new Error(errMsg(res.status));
+  }
+  throw lastErr || new Error('Kayıt tamamlanamadı.');
+}
+
+async function uploadPhoto(code, blob) {
+  requireKey();
+  const path = `${CFG.PHOTO_DIR}/${safe(code)}/${stamp()}_${rnd()}.jpg`;
+  const res = await fetch(repoUrl(path), {
+    method: 'PUT',
+    headers: {...authHeaders(), 'Content-Type': 'application/json'},
+    body: JSON.stringify({message: `Saha fotoğrafı: ${code}`, content: await blobToB64(blob), branch: S.branch})
+  });
+  if (!res.ok) throw new Error(errMsg(res.status));
+  return path;
+}
+
+/* ---------------------------- Telemetri ---------------------------- */
+function getFix() {
+  return new Promise((res, rej) => {
+    if (S.gps) return res(S.gps);
+    if (!('geolocation' in navigator)) return rej(new Error('Bu cihazda konum servisi yok.'));
+    navigator.geolocation.getCurrentPosition(
+      p => { S.gps = {lat: p.coords.latitude, lon: p.coords.longitude, acc: p.coords.accuracy}; res(S.gps); },
+      () => rej(new Error('Konum alınamadı. Konum izinlerini kontrol edin.')),
+      {enableHighAccuracy: true, timeout: 15000}
+    );
+  });
+}
+function startGps() {
+  if (!('geolocation' in navigator)) { $('tmCoord').textContent = 'Konum servisi yok'; return; }
+  navigator.geolocation.watchPosition(
+    p => {
+      S.gps = {lat: p.coords.latitude, lon: p.coords.longitude, acc: p.coords.accuracy};
+      renderTelemetry();
+      maybeFetchEnv();
+    },
+    e => { $('tmCoord').textContent = e.code === 1 ? 'Konum izni verilmedi' : 'Konum alınamadı'; },
+    {enableHighAccuracy: true, maximumAge: 10000, timeout: 30000}
+  );
+}
+async function maybeFetchEnv() {
+  const now = Date.now();
+  if (!S.gps || now - S.lastEnv < 60000) return;
+  S.lastEnv = now;
+  const {lat, lon} = S.gps;
+  try {
+    const [e, w] = await Promise.all([
+      fetch(`https://api.open-meteo.com/v1/elevation?latitude=${lat}&longitude=${lon}`).then(r => r.json()),
+      fetch(`https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&current=temperature_2m,surface_pressure`).then(r => r.json())
+    ]);
+    S.env = {
+      elev: Array.isArray(e.elevation) ? e.elevation[0] : null,
+      temp: w.current ? w.current.temperature_2m : null,
+      pres: w.current ? w.current.surface_pressure : null
+    };
+  } catch (_) {
+    S.env = S.env || {};
+  }
+  renderTelemetry();
+}
+function renderTelemetry() {
+  const g = S.gps;
+  $('tmCoord').textContent = g
+    ? (S.coordMode === 'dd'
+        ? `${fmtTr(g.lat, 5)}° ${g.lat >= 0 ? 'K' : 'G'}, ${fmtTr(g.lon, 5)}° ${g.lon >= 0 ? 'D' : 'B'}`
+        : formatUtm(g.lat, g.lon))
+    : 'Konum bekleniyor…';
+  $('tmAcc').textContent = g ? `Yatay hassasiyet ±${Math.round(g.acc)} m · ${S.coordMode === 'dd' ? 'DD (tıkla: UTM)' : 'UTM (tıkla: DD)'}` : '';
+  const env = S.env || {};
+  $('tmElev').textContent = env.elev != null ? fmtTr(env.elev, 0) + ' m' : '—';
+  const wx = [];
+  if (env.pres != null) wx.push(fmtTr(env.pres, 0) + ' hPa');
+  if (env.temp != null) wx.push(fmtTr(env.temp, 1) + ' °C');
+  $('tmWx').textContent = wx.length ? wx.join(' / ') : '—';
+}
+
+/* ---------------------------- Render ---------------------------- */
+function filteredStations() {
+  const q = norm(S.q.trim());
+  return S.data.stations
+    .filter(s => (S.status === 'all' || s.status === S.status) &&
+      (!q || norm([s.code, s.name, s.basin, (s.materials || []).join(' ')].join(' ')).includes(q)))
+    .slice().sort((a, b) => String(a.code).localeCompare(String(b.code), 'tr'));
+}
+function renderStats() {
+  const st = S.data.stations;
+  $('stTotal').textContent = st.length;
+  $('stActive').textContent = st.filter(s => s.status === 'aktif').length;
+  $('stAttn').textContent = st.filter(s => s.status !== 'aktif').length;
+  $('stRecords').textContent = st.reduce((a, s) => a + (s.records || []).length, 0);
+}
+function renderList() {
+  const rows = filteredStations();
+  $('list').innerHTML = rows.map(s => {
+    const st = STATUS[s.status] || {label: s.status, cls: ''};
+    const last = sortedRecords(s)[0];
+    return `<li class="item ${s.id === S.selected ? 'active' : ''}" data-id="${esc(s.id)}">
+      <div class="row-between"><span class="code">${esc(s.code)}</span><span class="badge ${st.cls}">${esc(st.label)}</span></div>
+      <div class="name">${esc(s.name)}</div>
+      <div class="muted sm">${esc(s.basin)} · ${fmtTr(s.elevation, 0)} m · ${(s.records || []).length} kayıt${last ? ' · son: ' + fmtDate(last.date) : ''}</div>
+    </li>`;
+  }).join('') || '<li class="empty-list">Eşleşen istasyon bulunamadı.</li>';
+}
+function renderDetail() {
+  const el = $('detail');
+  const s = currentStation();
+  if (!s) {
+    S.gal = [];
+    el.innerHTML = `<div class="empty"><div class="empty-ico">◎</div><h3>İstasyon seçilmedi</h3>
+      <p>Sol panelden bir istasyon seçerek kimlik künyesini, malzeme envanterini ve saha tutanaklarını görüntüleyebilirsiniz.</p></div>`;
+    return;
+  }
+  const recs = sortedRecords(s);
+  const gal = recs.filter(r => r.photo);
+  S.gal = gal;
+  const st = STATUS[s.status] || {label: s.status, cls: ''};
+  const opts = Object.entries(STATUS).map(([k, v]) => `<option value="${k}" ${k === s.status ? 'selected' : ''}>${v.label}</option>`).join('');
+  const utm = formatUtm(s.lat, s.lon);
+  const ddTxt = `${fmtTr(s.lat, 6)}, ${fmtTr(s.lon, 6)}`;
+
+  el.innerHTML = `
+    <div class="det-head">
+      <div>
+        <div class="code">${esc(s.code)}</div>
+        <h2>${esc(s.name)}</h2>
+        <div class="muted">Havza: <b>${esc(s.basin)}</b> · Kayıt tarihi: ${esc(fmtDate(s.createdAt))}</div>
+      </div>
+      <div class="det-actions">
+        <span class="badge ${st.cls}">${esc(st.label)}</span>
+        <select id="dStatus" aria-label="Durum güncelle">${opts}</select>
+        <button class="btn accent" id="btnAddRecord" type="button">+ Saha Kaydı Ekle</button>
+      </div>
+    </div>
+
+    <div class="grid2">
+      <div class="card">
+        <h3>Konum Künyesi</h3>
+        <dl class="kv">
+          <dt>WGS84 (Enlem, Boylam)</dt>
+          <dd><span class="mono">${esc(ddTxt)}</span><button class="btn tiny" type="button" data-copy="${esc(`${s.lat}, ${s.lon}`)}">Kopyala</button></dd>
+          <dt>UTM</dt>
+          <dd><span class="mono">${esc(utm)}</span><button class="btn tiny" type="button" data-copy="${esc(utm)}">Kopyala</button></dd>
+          <dt>Rakım</dt>
+          <dd>${esc(fmtTr(s.elevation, 0))} m</dd>
+        </dl>
+        <a class="btn" target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(s.lat + ',' + s.lon)}">Yol Tarifi Al ↗</a>
+      </div>
+      <div class="card">
+        <h3>Malzeme / Sensör Envanteri</h3>
+        <div class="chips">${(s.materials || []).map(m => `<span class="chip">${esc(m)}</span>`).join('') || '<span class="muted">Kayıtlı malzeme yok</span>'}</div>
+        <h4>Teknik / Ulaşım Notları</h4>
+        <p>${esc(s.notes || '—')}</p>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3>Saha Fotoğraf Galerisi <small>(${gal.length} fotoğraf)</small></h3>
+      <div class="gallery">${gal.map((r, i) => `
+        <figure data-idx="${i}">
+          <img loading="lazy" src="${esc(rawUrl(r.photo))}" alt="${esc(r.type)}">
+          <figcaption>${esc(fmtDate(r.date))} · ${esc(r.type)}</figcaption>
+        </figure>`).join('') || '<p class="muted">Bu istasyona ait fotoğraf yok.</p>'}
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="row-between" style="margin-bottom:10px">
+        <h3 style="margin:0">Kim, Ne Zaman, Ne Yaptı? <small>(Saha Tutanağı)</small></h3>
+        <button class="btn small" id="btnCsvRec" type="button">Tutanakları CSV İndir</button>
+      </div>
+      <ol class="timeline">${recs.map(r => {
+        const idx = gal.indexOf(r);
+        return `<li>
+          <div class="tl-date">${esc(fmtDate(r.date))}</div>
+          <div class="tl-body">
+            <div><span class="badge">${esc(r.type)}</span> <b>${esc(r.personnel)}</b></div>
+            <p>${esc(r.description)}</p>
+            ${r.photo ? `<img class="thumb" data-idx="${idx}" loading="lazy" src="${esc(rawUrl(r.photo))}" alt="Saha fotoğrafı">` : ''}
+          </div>
+        </li>`;
+      }).join('') || '<li class="muted">Henüz saha kaydı yok.</li>'}</ol>
+    </div>`;
+}
+function renderBanner() {
+  const msgs = [];
+  if (!S.owner) msgs.push('Arşiv kaynağı algılanamadı. Ayarlar\'dan arşiv bilgilerini girin.');
+  else if (!S.key) msgs.push('Salt okunur görünüm: kayıt eklemek için yetkili paylaşım bağlantısını kullanın.');
+  $('banner').hidden = !msgs.length;
+  $('banner').textContent = msgs.join(' ');
+}
+function renderAll() {
+  renderBanner();
+  renderStats();
+  renderList();
+  renderDetail();
+}
+
+/* ---------------------------- Fotoğraf büyütme ---------------------------- */
+let LB = {i: 0};
+function openLb(i) {
+  if (!S.gal.length) return;
+  LB.i = i;
+  showLb();
+  $('lb').hidden = false;
+}
+function showLb() {
+  const r = S.gal[LB.i];
+  if (!r) return;
+  $('lbImg').src = rawUrl(r.photo);
+  $('lbCap').textContent = `${fmtDate(r.date)} · ${r.type} · ${r.personnel}`;
+}
+function stepLb(d) {
+  LB.i = (LB.i + d + S.gal.length) % S.gal.length;
+  showLb();
+}
+function closeLb() { $('lb').hidden = true; $('lbImg').src = ''; }
+
+/* ---------------------------- Form işlemleri ---------------------------- */
+function openStationForm() {
+  if (!S.key) { toast('Yeni kayıt için yetkili erişim gerekir.', 'err'); openSettings(); return; }
+  ['stCode', 'stName', 'stBasin', 'stLat', 'stLon', 'stElev', 'stMat', 'stNotes'].forEach(id => $(id).value = '');
+  $('stStatus').value = 'aktif';
+  $('stErr').hidden = true;
+  openModal('mStation');
+}
+async function submitStation() {
+  const v = {
+    code: $('stCode').value.trim().toUpperCase(),
+    name: $('stName').value.trim(),
+    status: $('stStatus').value,
+    basin: $('stBasin').value.trim(),
+    lat: parseNum($('stLat').value),
+    lon: parseNum($('stLon').value),
+    elevation: parseNum($('stElev').value),
+    materials: $('stMat').value.split(',').map(x => x.trim()).filter(Boolean),
+    notes: $('stNotes').value.trim()
+  };
+  const errs = validateStation(v, S.data.stations);
+  if (errs.length) { showFormErrors('stErr', errs); return; }
+  const btn = $('btnStSave');
+  setBusy(btn, true, 'Kaydediliyor…');
+  try {
+    await commit(d => {
+      const e2 = validateStation(v, d.stations);
+      if (e2.length) throw new Error(e2.join(' '));
+      d.stations.push({id: uid(), ...v, createdAt: new Date().toISOString(), records: []});
+    }, `Yeni istasyon: ${v.code} - ${v.name}`);
+    closeModal('mStation');
+    toast('İstasyon arşive kaydedildi');
+    renderAll();
+  } catch (e) {
+    showFormErrors('stErr', [e.message]);
+  } finally {
+    setBusy(btn, false);
+  }
+}
+
+async function fillFromGps() {
+  const btn = $('btnGpsFill');
+  setBusy(btn, true, 'Konum alınıyor…');
+  try {
+    const g = await getFix();
+    $('stLat').value = g.lat.toFixed(6);
+    $('stLon').value = g.lon.toFixed(6);
+    if (S.env && S.env.elev != null && !$('stElev').value) $('stElev').value = Math.round(S.env.elev);
+    toast(`Konum dolduruldu (±${Math.round(g.acc)} m)`);
+  } catch (e) {
+    toast(e.message, 'err');
+  } finally {
+    setBusy(btn, false);
+  }
+}
+
+function openRecordForm() {
+  if (!S.key) { toast('Saha kaydı için yetkili erişim gerekir.', 'err'); openSettings(); return; }
+  $('frPersonnel').value = '';
+  $('frDate').value = today();
+  $('frType').value = FIELD_TYPES[0];
+  $('frDesc').value = '';
+  $('frPhoto').value = '';
+  $('frPreview').hidden = true;
+  $('frPreview').removeAttribute('src');
+  $('frErr').hidden = true;
+  openModal('mRecord');
+}
+function previewPhoto() {
+  const f = $('frPhoto').files[0];
+  if (!f) { $('frPreview').hidden = true; return; }
+  $('frPreview').src = URL.createObjectURL(f);
+  $('frPreview').hidden = false;
+}
+async function submitRecord() {
+  const v = {
+    personnel: $('frPersonnel').value.trim(),
+    date: $('frDate').value,
+    type: $('frType').value,
+    description: $('frDesc').value.trim(),
+    photo: $('frPhoto').files[0] || null
+  };
+  const errs = validateRecord(v);
+  if (errs.length) { showFormErrors('frErr', errs); return; }
+  const station = currentStation();
+  if (!station) { showFormErrors('frErr', ['İstasyon seçili değil.']); return; }
+  const btn = $('btnRecSave');
+  setBusy(btn, true, 'Arşivleniyor…');
+  try {
+    requireKey();
+    const blob = await compressImage(v.photo);
+    const path = await uploadPhoto(station.code, blob);
+    const rec = {id: uid(), personnel: v.personnel, date: v.date, type: v.type, description: v.description, photo: path, createdAt: new Date().toISOString()};
+    await commit(d => {
+      const st = findStation(d, station.id);
+      if (!st) throw new Error('İstasyon kaydı bulunamadı.');
+      st.records = st.records || [];
+      st.records.push(rec);
+    }, `Saha kaydı: ${station.code} - ${v.type} (${v.personnel})`);
+    closeModal('mRecord');
+    toast('Saha tutanağı arşivlendi');
+    renderAll();
+  } catch (e) {
+    showFormErrors('frErr', [e.message]);
+  } finally {
+    setBusy(btn, false);
+  }
+}
+
+async function changeStatus(v) {
+  const s = currentStation();
+  if (!s) return;
+  try {
+    await commit(d => {
+      const st = findStation(d, s.id);
+      if (!st) throw new Error('İstasyon bulunamadı.');
+      st.status = v;
+      st.updatedAt = new Date().toISOString();
+    }, `Durum güncellendi: ${s.code} → ${STATUS[v].label}`);
+    toast('Durum güncellendi');
+  } catch (e) {
+    toast(e.message, 'err');
+  }
+  renderAll();
+}
+
+function exportStationsCsv() {
+  const rows = filteredStations().map(s => [
+    s.code, s.name, (STATUS[s.status] || {}).label || s.status, s.basin,
+    fmtNum(s.lat, 6), fmtNum(s.lon, 6), formatUtm(s.lat, s.lon), fmtNum(s.elevation, 0),
+    (s.materials || []).join(', '), (s.records || []).length, fmtDate(sortedRecords(s)[0] && sortedRecords(s)[0].date)
+  ]);
+  downloadCsv(`DSI_Istasyon_Envanteri_${today()}.csv`, toCsv(
+    ['İstasyon Kodu', 'İstasyon Adı', 'Durum', 'Havza', 'Enlem (WGS84)', 'Boylam (WGS84)', 'UTM', 'Rakım (m)', 'Malzemeler', 'Kayıt Sayısı', 'Son Saha Kaydı'],
+    rows));
+}
+function exportRecordsCsv() {
+  const s = currentStation();
+  if (!s) return;
+  const rows = sortedRecords(s).map(r => [fmtDate(r.date), r.type, r.personnel, r.description, r.photo ? rawUrl(r.photo) : '']);
+  downloadCsv(`${safe(s.code)}_saha_tutanaklari.csv`, toCsv(
+    ['Tarih', 'İşlem Türü', 'Personel', 'Açıklama', 'Fotoğraf Bağlantısı'], rows));
+}
+
+/* ---------------------------- Ayarlar ---------------------------- */
+function shareUrl() {
+  return `${location.origin}${location.pathname}#key=${encodeURIComponent(S.key)}`;
+}
+function openSettings() {
+  $('setOwner').value = S.owner;
+  $('setRepo').value = S.repo;
+  $('setBranch').value = S.branch;
+  $('setKey').value = '';
+  $('setKey').placeholder = S.key ? 'Anahtar kayıtlı (değiştirmek için yeni girin)' : 'Yönetici erişim anahtarı';
+  $('shareBox').hidden = !S.key;
+  if (S.key) $('shareUrl').value = shareUrl();
+  openModal('mSettings');
+}
+async function saveSettings() {
+  const owner = $('setOwner').value.trim(), repo = $('setRepo').value.trim();
+  const branch = $('setBranch').value.trim() || 'main';
+  const k = $('setKey').value.trim();
+  if (k) { S.key = k; localStorage.setItem('dsi_key', k); }
+  const det = detectRepo();
+  if (!det) {
+    if (!owner || !repo) { toast('Arşiv sahibi ve arşiv adı zorunludur.', 'err'); return; }
+    S.owner = owner; S.repo = repo;
+  }
+  S.branch = branch;
+  localStorage.setItem('dsi_repo', JSON.stringify({owner: owner || S.owner, repo: repo || S.repo, branch}));
+  closeModal('mSettings');
+  toast('Ayarlar kaydedildi');
+  await refresh();
+}
+function clearKey() {
+  localStorage.removeItem('dsi_key');
+  S.key = '';
+  closeModal('mSettings');
+  toast('Anahtar bu cihazdan silindi');
+  renderAll();
+}
+
+/* ---------------------------- Başlatma ---------------------------- */
+async function refresh() {
+  try { S.data = await loadData(); }
+  catch (e) { toast(e.message, 'err'); }
+  if (S.selected && !S.data.stations.some(s => s.id === S.selected)) S.selected = null;
+  renderAll();
+}
+
+function bindEvents() {
+  $('btnSettings').onclick = openSettings;
+  $('btnNewStation').onclick = openStationForm;
+  $('btnStSave').onclick = submitStation;
+  $('btnGpsFill').onclick = fillFromGps;
+  $('btnRecSave').onclick = submitRecord;
+  $('frPhoto').onchange = previewPhoto;
+  $('btnSettingsSave').onclick = saveSettings;
+  $('btnKeyClear').onclick = clearKey;
+  $('btnShareCopy').onclick = () => copyText(shareUrl());
+  $('btnExport').onclick = exportStationsCsv;
+  $('q').oninput = e => { S.q = e.target.value; renderList(); };
+  $('fStatus').onchange = e => { S.status = e.target.value; renderList(); };
+  $('tmCoordBox').onclick = () => { S.coordMode = S.coordMode === 'dd' ? 'utm' : 'dd'; renderTelemetry(); };
+
+  $('list').onclick = e => {
+    const li = e.target.closest('[data-id]');
+    if (li) { S.selected = li.dataset.id; renderList(); renderDetail(); }
+  };
+  $('detail').onclick = e => {
+    const c = e.target.closest('[data-copy]');
+    if (c) { copyText(c.dataset.copy); return; }
+    const ph = e.target.closest('[data-idx]');
+    if (ph) { openLb(+ph.dataset.idx); return; }
+    if (e.target.closest('#btnAddRecord')) { openRecordForm(); return; }
+    if (e.target.closest('#btnCsvRec')) { exportRecordsCsv(); }
+  };
+  $('detail').addEventListener('change', e => {
+    if (e.target.id === 'dStatus') changeStatus(e.target.value);
+  }, true);
+
+  document.querySelectorAll('[data-close]').forEach(b => b.onclick = () => closeModal(b.dataset.close));
+  $('lb').onclick = e => {
+    const a = e.target.dataset.lb;
+    if (a === 'next') stepLb(1);
+    else if (a === 'prev') stepLb(-1);
+    else if (a === 'close' || e.target.id === 'lb') closeLb();
+  };
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Escape') {
+      if (!$('lb').hidden) closeLb();
+      else document.querySelectorAll('.modal:not([hidden])').forEach(m => closeModal(m.id));
+    }
+    if (!$('lb').hidden) {
+      if (e.key === 'ArrowRight') stepLb(1);
+      if (e.key === 'ArrowLeft') stepLb(-1);
+    }
+  });
+}
+
+async function init() {
+  loadConfig();
+  bindEvents();
+  renderTelemetry();
+  startGps();
+  await refresh();
+}
+document.addEventListener('DOMContentLoaded', init);
+</script>
+</body>
+</html>
