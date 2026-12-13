@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updatedAt": "2026-12-13T18:46:17.141Z",
+  "updatedAt": "2026-12-13T18:49:38.978Z",
   "stations": [
     {
       "id": "s-0001",
@@ -18,7 +18,17 @@
       ],
       "notes": "Örnek kayıt. Gerçek verilerle değiştirin. Ulaşım: köy yolu, 4x4 önerilir.",
       "createdAt": "2026-01-10T09:00:00.000Z",
-      "records": []
+      "records": [
+        {
+          "id": "mxm774eyhaxot",
+          "personnel": "test",
+          "date": "2026-12-13",
+          "type": "Debi Ölçümü",
+          "description": "test",
+          "photo": "photos/TR-KM-001/20261213T184929_ry2gn.jpg",
+          "createdAt": "2026-12-13T18:49:32.698Z"
+        }
+      ]
     },
     {
       "id": "s-0002",
