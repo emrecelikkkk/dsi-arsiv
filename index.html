@@ -343,8 +343,9 @@ const currentStation = () => S.data.stations.find(x => x.id === S.selected) || n
 const findStation = (d, id) => (d.stations || []).find(x => x.id === id);
 
 function errMsg(st) {
-  if (st === 401 || st === 403) return 'Yetki doğrulanamadı. Erişim anahtarını kontrol edin.';
-  if (st === 404) return 'Arşiv kaynağı bulunamadı.';
+  if (st === 401) return 'Anahtar geçersiz veya süresi dolmuş. Yeni anahtar oluşturup Ayarlar\'a girin.';
+  if (st === 403) return 'Anahtarın bu depoda "Contents: Read and write" izni yok. Token ayarlarını kontrol edin.';
+  if (st === 404) return 'Depo bulunamadı ya da anahtar bu depoya erişemiyor. Ayarlar\'daki arşiv adını kontrol edin.';
   if (st === 409) return 'Eş zamanlı bir değişiklik algılandı, tekrar deneniyor.';
   if (st === 413) return 'Dosya boyutu sistem sınırını aşıyor.';
   if (st === 429) return 'Sistem yoğun. Birkaç dakika sonra tekrar deneyin.';
@@ -504,7 +505,7 @@ function detectRepo() {
   const m = location.hostname.match(/^([a-z0-9-]+)\.github\.io$/i);
   if (!m) return null;
   const seg = location.pathname.split('/').filter(Boolean);
-  return {owner: m[1], repo: seg.length ? seg[0] : `${m[1]}.github.io`};
+  return {owner: m[1], repo: seg.length ? seg[0] : `${m[1]}.github.io`, fromPath: seg.length > 0};
 }
 function loadConfig() {
   const km = location.hash.match(/(?:^#|&)key=([^&]+)/);
@@ -516,8 +517,10 @@ function loadConfig() {
   S.localMode = localStorage.getItem('dsi_local') === '1';
   const saved = JSON.parse(localStorage.getItem('dsi_repo') || 'null') || {};
   const det = detectRepo();
-  if (det) { S.owner = det.owner; S.repo = det.repo; }
-  else { S.owner = saved.owner || ''; S.repo = saved.repo || ''; }
+  if (det && det.fromPath) { S.owner = det.owner; S.repo = det.repo; }
+  else if (saved.owner && saved.repo) { S.owner = saved.owner; S.repo = saved.repo; }
+  else if (det) { S.owner = det.owner; S.repo = det.repo; }
+  else { S.owner = ''; S.repo = ''; }
   S.branch = saved.branch || 'main';
 }
 function canWrite() { return !!S.key || S.localMode; }
@@ -1027,7 +1030,7 @@ async function saveSettings() {
   S.localMode = $('setLocal').checked;
   localStorage.setItem('dsi_local', S.localMode ? '1' : '0');
   const det = detectRepo();
-  if (!det) {
+  if (!(det && det.fromPath)) {
     if (!owner || !repo) { toast('Arşiv sahibi ve arşiv adı zorunludur.', 'err'); return; }
     S.owner = owner; S.repo = repo;
   }
