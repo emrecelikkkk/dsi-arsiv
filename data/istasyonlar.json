@@ -1,0 +1,76 @@
+{
+  "version": 1,
+  "updatedAt": "2026-12-01T08:00:00.000Z",
+  "stations": [
+    {
+      "id": "s-0001",
+      "code": "TR-KM-001",
+      "name": "Berit Barajı Limnigraf İstasyonu",
+      "status": "aktif",
+      "basin": "Ceyhan Havzası",
+      "lat": 37.86120,
+      "lon": 36.93210,
+      "elevation": 640,
+      "materials": ["Limnigraf", "Basınç sensörü", "GSM modem"],
+      "notes": "Örnek kayıt. Gerçek verilerle değiştirin. Ulaşım: köy yolu, 4x4 önerilir.",
+      "createdAt": "2026-01-10T09:00:00.000Z",
+      "records": []
+    },
+    {
+      "id": "s-0002",
+      "code": "TR-KM-002",
+      "name": "Göksun Çayı Akım Gözlem İstasyonu",
+      "status": "bakim",
+      "basin": "Ceyhan Havzası",
+      "lat": 38.02130,
+      "lon": 36.49880,
+      "elevation": 1120,
+      "materials": ["Ultrasonik seviye sensörü", "Veri kaydedici", "Güneş paneli"],
+      "notes": "Örnek kayıt. Panel temizliği bekleniyor.",
+      "createdAt": "2026-02-03T09:00:00.000Z",
+      "records": []
+    },
+    {
+      "id": "s-0003",
+      "code": "TR-KM-003",
+      "name": "Afşin Kolu Yağış Gözlem İstasyonu",
+      "status": "arizali",
+      "basin": "Seyhan Havzası",
+      "lat": 38.24410,
+      "lon": 36.93100,
+      "elevation": 1480,
+      "materials": ["Tipping bucket yağış ölçer", "Sıcaklık sensörü"],
+      "notes": "Örnek kayıt. Kepçe mekanizması arızalı.",
+      "createdAt": "2026-03-15T09:00:00.000Z",
+      "records": []
+    },
+    {
+      "id": "s-0004",
+      "code": "TR-KM-004",
+      "name": "Türkoğlu Kar Suyu Ölçüm İstasyonu",
+      "status": "aktif",
+      "basin": "Asi Havzası",
+      "lat": 37.38990,
+      "lon": 36.85450,
+      "elevation": 905,
+      "materials": ["Kar sensörü", "Kar mesafe ölçer", "Radyo modem"],
+      "notes": "Örnek kayıt.",
+      "createdAt": "2026-04-20T09:00:00.000Z",
+      "records": []
+    },
+    {
+      "id": "s-0005",
+      "code": "TR-KM-005",
+      "name": "Elbistan Ovası Yeraltı Suyu Kuyu İstasyonu",
+      "status": "aktif",
+      "basin": "Seyhan Havzası",
+      "lat": 38.20230,
+      "lon": 37.19670,
+      "elevation": 1010,
+      "materials": ["Basınç sensörü (kuyu)", "Veri kaydedici"],
+      "notes": "Örnek kayıt.",
+      "createdAt": "2026-05-02T09:00:00.000Z",
+      "records": []
+    }
+  ]
+}
