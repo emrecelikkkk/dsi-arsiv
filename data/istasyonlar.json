@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updatedAt": "2026-12-13T18:43:08.828Z",
+  "updatedAt": "2026-12-13T18:44:07.500Z",
   "stations": [
     {
       "id": "s-0001",
@@ -104,7 +104,17 @@
       ],
       "notes": "",
       "createdAt": "2026-12-13T18:43:08.828Z",
-      "records": []
+      "records": [
+        {
+          "id": "mxm705528avm1",
+          "personnel": "test",
+          "date": "2026-12-13",
+          "type": "Debi Ölçümü",
+          "description": "ölçü",
+          "photo": "photos/DASDSADSA/20261213T184405_rbi6n.jpg",
+          "createdAt": "2026-12-13T18:44:07.046Z"
+        }
+      ]
     }
   ]
 }
