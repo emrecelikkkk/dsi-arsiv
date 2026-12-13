@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updatedAt": "2026-12-13T18:44:07.500Z",
+  "updatedAt": "2026-12-13T18:46:17.141Z",
   "stations": [
     {
       "id": "s-0001",
@@ -113,6 +113,15 @@
           "description": "ölçü",
           "photo": "photos/DASDSADSA/20261213T184405_rbi6n.jpg",
           "createdAt": "2026-12-13T18:44:07.046Z"
+        },
+        {
+          "id": "mxm72x5kzelvg",
+          "personnel": "Malo",
+          "date": "2026-12-13",
+          "type": "Debi Ölçümü",
+          "description": "Ölcüm yapıldı.sagim yapıldı. Boru temizlendi",
+          "photo": "photos/DASDSADSA/20261213T184613_q8ob1.jpg",
+          "createdAt": "2026-12-13T18:46:16.664Z"
         }
       ]
     }
