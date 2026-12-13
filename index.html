@@ -267,6 +267,10 @@ textarea{resize:vertical;min-height:80px}
       <div class="row-between" style="margin-top:10px">
         <button class="btn small" id="btnKeyClear" type="button">Anahtarı Bu Cihazdan Sil</button>
       </div>
+      <label style="display:flex;gap:8px;align-items:flex-start;margin-top:14px;font-size:13px">
+        <input type="checkbox" id="setLocal" style="width:auto;margin-top:3px">
+        <span><b>Yerel test modu:</b> Depoya yazmaz, anahtar gerektirmez. Veriler yalnızca bu tarayıcıda kalır. Canlı kullanımda kapalı tutun.</span>
+      </label>
       <div id="shareBox" hidden>
         <h4 style="margin:16px 0 0;color:var(--navy)">Ekip Paylaşım Bağlantısı</h4>
         <div class="share-row">
@@ -313,7 +317,7 @@ const FIELD_TYPES = ['Debi Ölçümü','Veri İndirme','Bakım/Kalibrasyon','Kar
 const UTM_BANDS = 'CDEFGHJKLMNPQRSTUVWX';
 
 const S = {
-  owner:'', repo:'', branch:'main', key:'',
+  owner:'', repo:'', branch:'main', key:'', localMode:false,
   data:{stations:[]}, selected:null,
   q:'', status:'all', coordMode:'dd',
   gps:null, env:null, lastEnv:0, gal:[]
@@ -509,14 +513,16 @@ function loadConfig() {
     history.replaceState(null, '', location.pathname + location.search);
   }
   S.key = localStorage.getItem('dsi_key') || '';
+  S.localMode = localStorage.getItem('dsi_local') === '1';
   const saved = JSON.parse(localStorage.getItem('dsi_repo') || 'null') || {};
   const det = detectRepo();
   if (det) { S.owner = det.owner; S.repo = det.repo; }
   else { S.owner = saved.owner || ''; S.repo = saved.repo || ''; }
   S.branch = saved.branch || 'main';
 }
+function canWrite() { return !!S.key || S.localMode; }
 function requireKey() {
-  if (!S.key) throw new Error('Bu işlem için yetki gerekiyor. Ayarlar\'dan yönetici erişim anahtarını girin veya paylaşım bağlantısını kullanın.');
+  if (!canWrite()) throw new Error('Bu işlem için yetki gerekiyor. Ayarlar\'dan yönetici erişim anahtarını girin veya paylaşım bağlantısını kullanın.');
 }
 
 /* ---------------------------- Arşiv erişimi ---------------------------- */
@@ -532,7 +538,28 @@ function authHeaders() {
 function normalize(j) {
   return {version: 1, updatedAt: j && j.updatedAt, stations: Array.isArray(j && j.stations) ? j.stations : []};
 }
+const LOCAL_KEY = 'dsi_local_data';
+function localGet() {
+  try {
+    const raw = localStorage.getItem(LOCAL_KEY);
+    return raw ? normalize(JSON.parse(raw)) : null;
+  } catch (_) { return null; }
+}
+function localSet(d) {
+  try { localStorage.setItem(LOCAL_KEY, JSON.stringify(d)); }
+  catch (_) { throw new Error('Yerel test deposu dolu. Ayarlar\'dan yerel veriyi temizleyin veya daha az/küçük fotoğraf kullanın.'); }
+}
+function blobToDataUrl(blob) {
+  return new Promise((res, rej) => {
+    const r = new FileReader();
+    r.onload = () => res(r.result);
+    r.onerror = () => rej(new Error('Fotoğraf okunamadı.'));
+    r.readAsDataURL(blob);
+  });
+}
+
 async function loadData() {
+  if (S.localMode) { const l = localGet(); if (l) return l; }
   if (!S.owner) return {stations: []};
   let apiErr = null;
   if (S.key) {
@@ -565,6 +592,14 @@ async function apiGet(path) {
    Çakışma (409) olursa yeniden okuyup değişikliği tekrar uygular. */
 async function commit(mutate, message) {
   requireKey();
+  if (S.localMode) {
+    const data = normalize(await loadData());
+    const result = mutate(data);
+    data.updatedAt = new Date().toISOString();
+    localSet(data);
+    S.data = data;
+    return result;
+  }
   if (!S.owner) throw new Error('Arşiv kaynağı tanımlı değil.');
   let lastErr = null;
   for (let attempt = 0; attempt < 4; attempt++) {
@@ -587,6 +622,7 @@ async function commit(mutate, message) {
 }
 
 async function uploadPhoto(code, blob) {
+  if (S.localMode) return blobToDataUrl(blob);
   requireKey();
   const path = `${CFG.PHOTO_DIR}/${safe(code)}/${stamp()}_${rnd()}.jpg`;
   const res = await fetch(repoUrl(path), {
@@ -768,7 +804,8 @@ function renderDetail() {
 }
 function renderBanner() {
   const msgs = [];
-  if (!S.owner) msgs.push('Arşiv kaynağı algılanamadı. Ayarlar\'dan arşiv bilgilerini girin.');
+  if (S.localMode) msgs.push('TEST MODU: değişiklikler yalnızca bu tarayıcıda saklanır, depoya yazılmaz.');
+  else if (!S.owner) msgs.push('Arşiv kaynağı algılanamadı. Ayarlar\'dan arşiv bilgilerini girin.');
   else if (!S.key) msgs.push('Salt okunur görünüm: kayıt eklemek için yetkili paylaşım bağlantısını kullanın.');
   $('banner').hidden = !msgs.length;
   $('banner').textContent = msgs.join(' ');
@@ -783,6 +820,7 @@ function renderAll() {
 /* ---------------------------- Fotoğraf kaynağı ---------------------------- */
 const photoCache = new Map();
 async function photoSrc(path) {
+  if (String(path).startsWith('data:')) return path;
   if (!S.key) return rawUrl(path);
   if (photoCache.has(path)) return photoCache.get(path);
   try {
@@ -824,7 +862,7 @@ function closeLb() { $('lb').hidden = true; $('lbImg').src = ''; }
 
 /* ---------------------------- Form işlemleri ---------------------------- */
 function openStationForm() {
-  if (!S.key) { toast('Yeni kayıt için yetkili erişim gerekir.', 'err'); openSettings(); return; }
+  if (!canWrite()) { toast('Yeni kayıt için yetkili erişim gerekir.', 'err'); openSettings(); return; }
   ['stCode', 'stName', 'stBasin', 'stLat', 'stLon', 'stElev', 'stMat', 'stNotes'].forEach(id => $(id).value = '');
   $('stStatus').value = 'aktif';
   $('stErr').hidden = true;
@@ -879,7 +917,7 @@ async function fillFromGps() {
 }
 
 function openRecordForm() {
-  if (!S.key) { toast('Saha kaydı için yetkili erişim gerekir.', 'err'); openSettings(); return; }
+  if (!canWrite()) { toast('Saha kaydı için yetkili erişim gerekir.', 'err'); openSettings(); return; }
   $('frPersonnel').value = '';
   $('frDate').value = today();
   $('frType').value = FIELD_TYPES[0];
@@ -975,6 +1013,7 @@ function openSettings() {
   $('setRepo').value = S.repo;
   $('setBranch').value = S.branch;
   $('setKey').value = '';
+  $('setLocal').checked = S.localMode;
   $('setKey').placeholder = S.key ? 'Anahtar kayıtlı (değiştirmek için yeni girin)' : 'Yönetici erişim anahtarı';
   $('shareBox').hidden = !S.key;
   if (S.key) $('shareUrl').value = shareUrl();
@@ -985,6 +1024,8 @@ async function saveSettings() {
   const branch = $('setBranch').value.trim() || 'main';
   const k = $('setKey').value.trim();
   if (k) { S.key = k; localStorage.setItem('dsi_key', k); }
+  S.localMode = $('setLocal').checked;
+  localStorage.setItem('dsi_local', S.localMode ? '1' : '0');
   const det = detectRepo();
   if (!det) {
     if (!owner || !repo) { toast('Arşiv sahibi ve arşiv adı zorunludur.', 'err'); return; }
