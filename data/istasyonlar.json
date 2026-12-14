@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updatedAt": "2026-12-14T05:25:14.906Z",
+  "updatedAt": "2026-12-14T05:25:40.853Z",
   "stations": [
     {
       "id": "s-0001",
@@ -52,7 +52,7 @@
       "id": "s-0003",
       "code": "TR-KM-003",
       "name": "Afşin Kolu Yağış Gözlem İstasyonu",
-      "status": "arizali",
+      "status": "aktif",
       "basin": "Seyhan Havzası",
       "lat": 38.2441,
       "lon": 36.931,
@@ -63,7 +63,8 @@
       ],
       "notes": "Örnek kayıt. Kepçe mekanizması arızalı.",
       "createdAt": "2026-03-15T09:00:00.000Z",
-      "records": []
+      "records": [],
+      "updatedAt": "2026-12-14T05:25:40.853Z"
     },
     {
       "id": "s-0004",
