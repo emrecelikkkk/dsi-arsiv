@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updatedAt": "2026-12-14T06:51:41.618Z",
+  "updatedAt": "2026-12-14T06:53:23.312Z",
   "stations": [
     {
       "id": "s-0001",
@@ -141,7 +141,7 @@
       "id": "mxm79n2irm19b",
       "code": "TEST",
       "name": "Test",
-      "status": "arizali",
+      "status": "bakim",
       "basin": "20",
       "lat": 37.595489,
       "lon": 36.910029,
@@ -162,7 +162,7 @@
           "createdAt": "2026-12-14T06:51:39.294Z"
         }
       ],
-      "updatedAt": "2026-12-14T04:45:58.951Z"
+      "updatedAt": "2026-12-14T06:53:23.312Z"
     },
     {
       "id": "mxmshwo3wrnvb",
