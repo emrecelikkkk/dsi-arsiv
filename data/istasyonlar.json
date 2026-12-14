@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updatedAt": "2026-12-14T06:53:23.312Z",
+  "updatedAt": "2026-12-14T06:54:32.666Z",
   "stations": [
     {
       "id": "s-0001",
@@ -178,7 +178,17 @@
       ],
       "notes": "Arazi aracı",
       "createdAt": "2026-12-14T04:45:47.812Z",
-      "records": []
+      "records": [
+        {
+          "id": "mxmx3gyd7vofi",
+          "personnel": "Test",
+          "date": "2026-12-14",
+          "type": "Arıza Müdahalesi",
+          "description": "Bu test",
+          "photo": "photos/TEST2/20261214T065430_toz8f.jpg",
+          "createdAt": "2026-12-14T06:54:32.341Z"
+        }
+      ]
     },
     {
       "id": "mxmtwn4naf7n8",
