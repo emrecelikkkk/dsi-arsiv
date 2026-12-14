@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updatedAt": "2026-12-14T04:45:58.951Z",
+  "updatedAt": "2026-12-14T05:25:14.906Z",
   "stations": [
     {
       "id": "s-0001",
@@ -166,6 +166,22 @@
       ],
       "notes": "Arazi aracı",
       "createdAt": "2026-12-14T04:45:47.812Z",
+      "records": []
+    },
+    {
+      "id": "mxmtwn4naf7n8",
+      "code": "TWEE",
+      "name": "Rrt",
+      "status": "aktif",
+      "basin": "20",
+      "lat": 37.595489,
+      "lon": 36.910029,
+      "elevation": 728,
+      "materials": [
+        "Akü"
+      ],
+      "notes": "",
+      "createdAt": "2026-12-14T05:25:14.903Z",
       "records": []
     }
   ]
