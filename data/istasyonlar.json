@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updatedAt": "2026-12-14T04:45:47.812Z",
+  "updatedAt": "2026-12-14T04:45:58.951Z",
   "stations": [
     {
       "id": "s-0001",
@@ -139,7 +139,7 @@
       "id": "mxm79n2irm19b",
       "code": "TEST",
       "name": "Test",
-      "status": "aktif",
+      "status": "arizali",
       "basin": "20",
       "lat": 37.595489,
       "lon": 36.910029,
@@ -149,7 +149,8 @@
       ],
       "notes": "",
       "createdAt": "2026-12-13T18:51:30.186Z",
-      "records": []
+      "records": [],
+      "updatedAt": "2026-12-14T04:45:58.951Z"
     },
     {
       "id": "mxmshwo3wrnvb",
