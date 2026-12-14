@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updatedAt": "2026-12-14T05:26:07.093Z",
+  "updatedAt": "2026-12-14T06:51:41.618Z",
   "stations": [
     {
       "id": "s-0001",
@@ -151,7 +151,17 @@
       ],
       "notes": "",
       "createdAt": "2026-12-13T18:51:30.186Z",
-      "records": [],
+      "records": [
+        {
+          "id": "mxmwzrfik2w0n",
+          "personnel": "Test",
+          "date": "2026-12-14",
+          "type": "Debi Ölçümü",
+          "description": "Debi",
+          "photo": "photos/TEST/20261214T065136_1rcht.jpg",
+          "createdAt": "2026-12-14T06:51:39.294Z"
+        }
+      ],
       "updatedAt": "2026-12-14T04:45:58.951Z"
     },
     {
