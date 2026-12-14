@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updatedAt": "2026-12-13T18:51:30.191Z",
+  "updatedAt": "2026-12-14T04:45:47.812Z",
   "stations": [
     {
       "id": "s-0001",
@@ -149,6 +149,22 @@
       ],
       "notes": "",
       "createdAt": "2026-12-13T18:51:30.186Z",
+      "records": []
+    },
+    {
+      "id": "mxmshwo3wrnvb",
+      "code": "TEST2",
+      "name": "Test2",
+      "status": "aktif",
+      "basin": "19",
+      "lat": 37.595504,
+      "lon": 36.910029,
+      "elevation": 222,
+      "materials": [
+        "Akü"
+      ],
+      "notes": "Arazi aracı",
+      "createdAt": "2026-12-14T04:45:47.812Z",
       "records": []
     }
   ]
