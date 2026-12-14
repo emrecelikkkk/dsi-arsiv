@@ -1,0 +1,16 @@
+{
+  "name": "DSİ Hidrometri & Saha Sistemleri",
+  "short_name": " dsi arsiv",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#002244",
+  "theme_color": "#002244",
+  "icons": [
+    {
+      "src": "https://cdn-icons-png.flaticon.com/512/3105/3105807.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
